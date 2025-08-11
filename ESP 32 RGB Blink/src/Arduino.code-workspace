@@ -1,0 +1,12 @@
+{
+	"folders": [
+		{
+			"path": "D:/Arduino"
+		},
+		{
+			"name": "ESP 32 RGB Blink",
+			"path": ".."
+		}
+	],
+	"settings": {}
+}
