@@ -20,8 +20,8 @@ ADS1115 ads(0x48);
 BH1750 lightMeter;
 
 // ====== WIFI CONFIG ======
-#define WIFI_SSID       "Chella_Wave_2.4"
-#define WIFI_PASS       "Yellow_house1&2"
+#define WIFI_SSID       "ssid"
+#define WIFI_PASS       "password"
 
 // ====== NTP CONFIG ======
 const char* ntpServer = "time.google.com";
