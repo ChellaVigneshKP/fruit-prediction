@@ -223,43 +223,68 @@ String htmlPage() {
   String selectedRipe = currentLabel == "ripe_fruit" ? "selected" : "";
   String darkModeClass = darkMode ? "dark-mode" : "";
   String darkModeIcon = darkMode ? "light_mode" : "dark_mode";
+  String wifiStatusClass = WiFi.status() == WL_CONNECTED ? "connected" : "disconnected";
+  String wifiStatusText = WiFi.status() == WL_CONNECTED ? "Connected" : "Disconnected";
+  String sendingStatusClass = isPaused ? "sending-paused" : "sending-active";
+  String sendingStatusText = isPaused ? "Paused" : "Active";
 
   String page = R"rawliteral(
     <!DOCTYPE html>
-    <html class=")rawliteral" + darkModeClass + R"rawliteral(">
+    <html class=")rawliteral" + darkModeClass + R"rawliteral(" lang="en">
     <head>
-      <title>IoT Sensor Dashboard</title>
-      <meta name="viewport" content="width=device-width, initial-scale=1">
-      <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
-      <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>FruitSense Pro | IoT Sensor Dashboard</title>
+      <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+      <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
       <style>
         :root {
-          /* Primary color palette */
-          --primary: #5e72e4;
-          --primary-dark: #4a5ec9;
-          --primary-light: #7e8ef1;
-          --accent: #11cdef;
+          /* Modern color palette */
+          --primary: #4361ee;
+          --primary-dark: #3a56d4;
+          --primary-light: #627efe;
+          --secondary: #7209b7;
+          --accent: #06d6a0;
           
-          /* Neutral colors */
+          /* Neutral colors - Light theme */
           --background: #f8fafc;
           --surface: #ffffff;
+          --surface-elevated: #ffffff;
           --on-primary: #ffffff;
-          --on-surface: #2d3748;
-          --on-surface-light: #718096;
+          --on-surface: #1e293b;
+          --on-surface-light: #64748b;
           --border: #e2e8f0;
+          --hover: #f1f5f9;
           
           /* Status colors */
-          --success: #2dce89;
-          --error: #f5365c;
-          --warning: #fb6340;
-          --info: #5e72e4;
+          --success: #10b981;
+          --error: #ef4444;
+          --warning: #f59e0b;
+          --info: #3b82f6;
           
-          /* Dark mode colors */
-          --dark-background: #1a202c;
-          --dark-surface: #2d3748;
-          --dark-on-surface: #f7fafc;
-          --dark-on-surface-light: #cbd5e0;
-          --dark-border: #4a5568;
+          /* Shadows */
+          --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+          --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+          --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+          
+          /* Dark theme variables */
+          --dark-background: #0f172a;
+          --dark-surface: #1e293b;
+          --dark-surface-elevated: #334155;
+          --dark-on-surface: #f1f5f9;
+          --dark-on-surface-light: #94a3b8;
+          --dark-border: #334155;
+          --dark-hover: #334155;
+        }
+        
+        .dark-mode {
+          --background: var(--dark-background);
+          --surface: var(--dark-surface);
+          --surface-elevated: var(--dark-surface-elevated);
+          --on-surface: var(--dark-on-surface);
+          --on-surface-light: var(--dark-on-surface-light);
+          --border: var(--dark-border);
+          --hover: var(--dark-hover);
         }
         
         * {
@@ -270,150 +295,411 @@ String htmlPage() {
         
         html, body {
           height: 100%;
+          scroll-behavior: smooth;
         }
         
         body {
-          font-family: 'Poppins', sans-serif;
+          font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
           background-color: var(--background);
           color: var(--on-surface);
           line-height: 1.6;
-          transition: all 0.3s ease;
+          transition: background-color 0.3s ease, color 0.3s ease;
           display: flex;
           flex-direction: column;
           min-height: 100vh;
         }
         
-        body.dark-mode {
-          background-color: var(--dark-background);
-          color: var(--dark-on-surface);
+        /* Layout */
+        .app-container {
+          display: flex;
+          min-height: 100vh;
         }
         
-        .container {
-          max-width: 1200px;
-          margin: 0 auto;
-          padding: 20px;
+        .sidebar {
+          width: 260px;
+          background: var(--surface);
+          border-right: 1px solid var(--border);
+          padding: 24px 16px;
+          display: flex;
+          flex-direction: column;
+          transition: all 0.3s ease;
+          flex-shrink: 0;
+        }
+        
+        .main-content {
           flex: 1;
+          padding: 24px;
+          overflow-y: auto;
         }
         
+        .logo {
+          display: flex;
+          align-items: center;
+          margin-bottom: 32px;
+          padding: 0 12px;
+        }
+        
+        .logo-icon {
+          background: linear-gradient(135deg, var(--primary), var(--secondary));
+          color: white;
+          width: 36px;
+          height: 36px;
+          border-radius: 10px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-right: 12px;
+          font-size: 18px;
+        }
+        
+        .logo-text {
+          font-weight: 700;
+          font-size: 18px;
+          background: linear-gradient(135deg, var(--primary), var(--secondary));
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+        }
+        
+        .nav-section {
+          margin-bottom: 24px;
+        }
+        
+        .nav-title {
+          font-size: 12px;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+          color: var(--on-surface-light);
+          margin-bottom: 16px;
+          padding: 0 12px;
+          font-weight: 600;
+        }
+        
+        .nav-item {
+          display: flex;
+          align-items: center;
+          padding: 12px;
+          border-radius: 8px;
+          margin-bottom: 4px;
+          color: var(--on-surface-light);
+          text-decoration: none;
+          transition: all 0.2s;
+          font-weight: 500;
+        }
+        
+        .nav-item:hover {
+          background-color: var(--hover);
+          color: var(--primary);
+        }
+        
+        .nav-item.active {
+          background-color: var(--primary);
+          color: white;
+        }
+        
+        .nav-icon {
+          margin-right: 12px;
+          font-size: 20px;
+        }
+        
+        /* Header */
         .header {
           display: flex;
           justify-content: space-between;
           align-items: center;
           margin-bottom: 24px;
-          position: relative;
+          padding: 16px 24px;
+          background: var(--surface);
+          border-radius: 12px;
+          box-shadow: var(--shadow-sm);
+          border: 1px solid var(--border);
         }
         
-        h1 {
-          color: var(--primary);
-          margin: 0;
-          font-size: 28px;
+        .header-title {
+          font-size: 20px;
           font-weight: 600;
-          letter-spacing: 0.5px;
+        }
+        
+        .header-actions {
           display: flex;
           align-items: center;
-          gap: 10px;
+          gap: 12px;
         }
         
-        .dark-mode-toggle {
-          position: absolute;
-          top: 0;
-          right: 0;
-          width: 40px;
-          height: 40px;
-          border-radius: 50%;
-          background: var(--primary);
-          color: var(--on-primary);
-          border: none;
-          cursor: pointer;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          transition: all 0.3s ease;
-          box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-        
-        .dark-mode-toggle:hover {
-          background: var(--primary-dark);
-          transform: scale(1.1);
-        }
-        
+        /* Cards */
         .card {
           background-color: var(--surface);
           border-radius: 12px;
           padding: 24px;
           margin-bottom: 24px;
-          box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+          box-shadow: var(--shadow);
           border: 1px solid var(--border);
           transition: all 0.3s ease;
         }
         
-        .dark-mode .card {
-          background-color: var(--dark-surface);
-          border-color: var(--dark-border);
-          box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        .card-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 20px;
         }
         
         .card-title {
-          font-size: 20px;
-          margin-top: 0;
-          margin-bottom: 20px;
-          color: var(--primary);
+          font-size: 18px;
+          font-weight: 600;
           display: flex;
           align-items: center;
           gap: 10px;
-          font-weight: 500;
-          letter-spacing: 0.3px;
         }
         
-        .dark-mode .card-title {
-          color: var(--primary-light);
+        .card-actions {
+          display: flex;
+          gap: 8px;
+        }
+        
+        /* Status Grid */
+        .status-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+          gap: 16px;
+          margin-bottom: 24px;
+        }
+        
+        .status-card {
+          background: var(--surface);
+          border-radius: 12px;
+          padding: 20px;
+          box-shadow: var(--shadow);
+          border: 1px solid var(--border);
+          display: flex;
+          flex-direction: column;
+          transition: all 0.3s ease;
+        }
+        
+        .status-card:hover {
+          transform: translateY(-2px);
+          box-shadow: var(--shadow-lg);
+        }
+        
+        .status-header {
+          display: flex;
+          align-items: center;
+          margin-bottom: 12px;
+        }
+        
+        .status-icon {
+          width: 40px;
+          height: 40px;
+          border-radius: 10px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-right: 12px;
+          font-size: 20px;
+        }
+        
+        .wifi-icon {
+          background-color: rgba(59, 130, 246, 0.1);
+          color: var(--info);
+        }
+        
+        .label-icon {
+          background-color: rgba(139, 92, 246, 0.1);
+          color: var(--secondary);
+        }
+        
+        .send-icon {
+          background-color: rgba(16, 185, 129, 0.1);
+          color: var(--success);
+        }
+        
+        .time-icon {
+          background-color: rgba(245, 158, 11, 0.1);
+          color: var(--warning);
+        }
+        
+        .uptime-icon {
+          background-color: rgba(99, 102, 241, 0.1);
+          color: var(--primary);
+        }
+        
+        .status-name {
+          font-size: 14px;
+          color: var(--on-surface-light);
+          font-weight: 500;
+        }
+        
+        .status-value {
+          font-size: 20px;
+          font-weight: 700;
+          margin-top: 4px;
+        }
+        
+        .wifi-connected {
+          color: var(--success);
+        }
+        
+        .wifi-disconnected {
+          color: var(--error);
+        }
+        
+        .sending-active {
+          color: var(--success);
+        }
+        
+        .sending-paused {
+          color: var(--error);
+        }
+        
+        /* Sensor Grid */
+        .sensor-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+          gap: 20px;
+          margin-bottom: 24px;
+        }
+        
+        .sensor-card {
+          background: var(--surface);
+          border-radius: 12px;
+          padding: 24px;
+          box-shadow: var(--shadow);
+          border: 1px solid var(--border);
+          transition: all 0.3s ease;
+        }
+        
+        .sensor-card:hover {
+          transform: translateY(-2px);
+          box-shadow: var(--shadow-lg);
+        }
+        
+        .sensor-header {
+          display: flex;
+          align-items: center;
+          margin-bottom: 20px;
+        }
+        
+        .sensor-icon-container {
+          width: 48px;
+          height: 48px;
+          border-radius: 12px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-right: 16px;
+          font-size: 24px;
+        }
+        
+        .light-icon {
+          background: linear-gradient(135deg, #fcd34d, #f59e0b);
+          color: white;
+        }
+        
+        .gas-icon {
+          background: linear-gradient(135deg, #6366f1, #8b5cf6);
+          color: white;
+        }
+        
+        .env-icon {
+          background: linear-gradient(135deg, #06d6a0, #0d9488);
+          color: white;
+        }
+        
+        .sensor-title {
+          font-size: 18px;
+          font-weight: 600;
+        }
+        
+        .sensor-value {
+          font-size: 28px;
+          font-weight: 700;
+          margin-bottom: 8px;
+          display: flex;
+          align-items: baseline;
+        }
+        
+        .sensor-unit {
+          font-size: 16px;
+          font-weight: 500;
+          color: var(--on-surface-light);
+          margin-left: 6px;
+        }
+        
+        .sensor-details {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 12px;
+          margin-top: 16px;
+        }
+        
+        .sensor-detail {
+          display: flex;
+          flex-direction: column;
+        }
+        
+        .detail-label {
+          font-size: 12px;
+          color: var(--on-surface-light);
+          margin-bottom: 4px;
+          font-weight: 500;
+        }
+        
+        .detail-value {
+          font-size: 16px;
+          font-weight: 600;
+        }
+        
+        /* Control Panel */
+        .control-panel {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 24px;
+          margin-bottom: 24px;
+        }
+        
+        .control-card {
+          background: var(--surface);
+          border-radius: 12px;
+          padding: 24px;
+          box-shadow: var(--shadow);
+          border: 1px solid var(--border);
         }
         
         .form-group {
-          margin-bottom: 16px;
+          margin-bottom: 20px;
         }
         
-        label {
+        .form-label {
           display: block;
           margin-bottom: 8px;
-          font-weight: 500;
+          font-weight: 600;
           color: var(--on-surface);
-        }
-        
-        .dark-mode label {
-          color: var(--dark-on-surface);
         }
         
         select, button {
           width: 100%;
-          padding: 12px 16px;
-          border-radius: 8px;
+          padding: 14px 16px;
+          border-radius: 10px;
           font-size: 16px;
           transition: all 0.2s;
-          font-family: 'Poppins', sans-serif;
+          font-family: 'Inter', sans-serif;
+          font-weight: 500;
+          border: 1px solid var(--border);
+          outline: none;
         }
         
         select {
           background-color: var(--surface);
           color: var(--on-surface);
-          border: 1px solid var(--border);
           appearance: none;
           background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
           background-repeat: no-repeat;
-          background-position: right 12px center;
+          background-position: right 16px center;
           background-size: 16px;
         }
         
-        .dark-mode select {
-          background-color: var(--dark-surface);
-          color: var(--dark-on-surface);
-          border-color: var(--dark-border);
-        }
-        
         select:focus {
-          outline: none;
           border-color: var(--primary);
-          box-shadow: 0 0 0 3px rgba(94, 114, 228, 0.2);
+          box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
         }
         
         button {
@@ -421,17 +707,17 @@ String htmlPage() {
           color: var(--on-primary);
           border: none;
           cursor: pointer;
-          font-weight: 500;
           display: flex;
           align-items: center;
           justify-content: center;
           gap: 8px;
+          transition: all 0.2s;
         }
         
         button:hover {
           background-color: var(--primary-dark);
           transform: translateY(-1px);
-          box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+          box-shadow: 0 4px 12px rgba(67, 97, 238, 0.25);
         }
         
         button:active {
@@ -446,203 +732,52 @@ String htmlPage() {
           background-color: var(--success);
         }
         
-        .status-bar {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-          gap: 16px;
-          margin-bottom: 24px;
+        .btn-pause.paused:hover {
+          background-color: #0da375;
         }
         
-        .status-item {
-          background-color: var(--surface);
-          border-radius: 10px;
-          padding: 20px;
-          text-align: center;
-          box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-          border: 1px solid var(--border);
-          transition: all 0.3s ease;
-        }
-        
-        .dark-mode .status-item {
-          background-color: var(--dark-surface);
-          border-color: var(--dark-border);
-        }
-        
-        .status-label {
-          font-size: 14px;
-          color: var(--on-surface-light);
-          margin-bottom: 8px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 6px;
-          font-weight: 500;
-        }
-        
-        .dark-mode .status-label {
-          color: var(--dark-on-surface-light);
-        }
-        
-        .status-value {
-          font-size: 18px;
-          font-weight: 600;
-          transition: color 0.3s;
-          color: var(--on-surface);
-        }
-        
-        .dark-mode .status-value {
-          color: var(--dark-on-surface);
-        }
-        
-        .wifi-connected {
-          color: var(--success);
-        }
-        
-        .wifi-disconnected {
-          color: var(--error);
-          animation: pulse 2s infinite;
-        }
-        
-        .sending-active {
-          color: var(--success);
-        }
-        
-        .sending-paused {
-          color: var(--error);
-        }
-        
-        @keyframes pulse {
-          0% { opacity: 1; }
-          50% { opacity: 0.5; }
-          100% { opacity: 1; }
-        }
-        
-        /* Sensor Cards */
-        .sensor-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-          gap: 20px;
-          margin-bottom: 24px;
-        }
-        
-        .sensor-card {
-          background-color: var(--surface);
-          border-radius: 12px;
-          padding: 20px;
-          box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-          border: 1px solid var(--border);
-          transition: all 0.3s ease;
-        }
-        
-        .dark-mode .sensor-card {
-          background-color: var(--dark-surface);
-          border-color: var(--dark-border);
-        }
-        
-        .sensor-header {
-          display: flex;
-          align-items: center;
-          margin-bottom: 16px;
-          color: var(--primary);
-        }
-        
-        .dark-mode .sensor-header {
-          color: var(--primary-light);
-        }
-        
-        .sensor-icon {
-          margin-right: 12px;
-          font-size: 24px;
-        }
-        
-        .sensor-title {
-          font-size: 18px;
-          font-weight: 500;
-        }
-        
-        .sensor-value {
-          font-size: 24px;
-          font-weight: 600;
-          margin-bottom: 8px;
-          color: var(--on-surface);
-        }
-        
-        .dark-mode .sensor-value {
-          color: var(--dark-on-surface);
-        }
-        
-        .sensor-unit {
-          font-size: 14px;
-          color: var(--on-surface-light);
-          margin-left: 4px;
-          font-weight: 400;
-        }
-        
-        .dark-mode .sensor-unit {
-          color: var(--dark-on-surface-light);
-        }
-        
-        .sensor-details {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 10px;
-          margin-top: 12px;
-        }
-        
-        .sensor-detail {
-          font-size: 14px;
-          color: var(--on-surface-light);
-        }
-        
-        .dark-mode .sensor-detail {
-          color: var(--dark-on-surface-light);
-        }
-        
-        .detail-value {
-          font-weight: 500;
-          color: var(--on-surface);
-        }
-        
-        .dark-mode .detail-value {
-          color: var(--dark-on-surface);
-        }
-        
+        /* Logs */
         .logs-container {
-          margin-top: 16px;
+          background: var(--surface);
+          border-radius: 12px;
+          padding: 24px;
+          box-shadow: var(--shadow);
+          border: 1px solid var(--border);
+        }
+        
+        .logs-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 20px;
         }
         
         .log-controls {
           display: flex;
-          gap: 10px;
-          margin-bottom: 12px;
+          gap: 12px;
         }
         
         .log-filter {
-          padding: 8px 12px;
+          padding: 10px 14px;
           background: var(--surface);
           border: 1px solid var(--border);
-          border-radius: 6px;
+          border-radius: 8px;
           color: var(--on-surface);
-          font-family: 'Poppins', sans-serif;
+          font-family: 'Inter', sans-serif;
           cursor: pointer;
-        }
-        
-        .dark-mode .log-filter {
-          background: var(--dark-surface);
-          border-color: var(--dark-border);
-          color: var(--dark-on-surface);
+          font-size: 14px;
+          font-weight: 500;
         }
         
         .logs {
           height: 350px;
           overflow-y: auto;
-          background-color: #1a1e24;
+          background: var(--surface-elevated);
           border-radius: 8px;
           padding: 16px;
-          font-family: 'Poppins', monospace;
-          font-size: 14px;
+          font-family: 'JetBrains Mono', 'Fira Code', monospace;
+          font-size: 13px;
           scroll-behavior: smooth;
-          scroll-snap-type: y proximity;
         }
         
         .logs::-webkit-scrollbar {
@@ -650,28 +785,28 @@ String htmlPage() {
         }
         
         .logs::-webkit-scrollbar-track {
-          background: #2d3748;
+          background: transparent;
           border-radius: 4px;
         }
         
         .logs::-webkit-scrollbar-thumb {
-          background: #4a5568;
+          background: var(--border);
           border-radius: 4px;
         }
         
         .logs::-webkit-scrollbar-thumb:hover {
-          background: #718096;
+          background: var(--on-surface-light);
         }
         
         .log-entry {
           margin-bottom: 12px;
-          padding: 10px 12px;
-          border-radius: 6px;
+          padding: 12px 16px;
+          border-radius: 8px;
           display: flex;
           align-items: flex-start;
           line-height: 1.5;
-          scroll-snap-align: end;
           transition: all 0.2s;
+          background: var(--background);
         }
         
         .log-entry:last-child {
@@ -679,45 +814,48 @@ String htmlPage() {
         }
         
         .log-timestamp {
-          color: #a0aec0;
+          color: var(--on-surface-light);
           margin-right: 12px;
           flex-shrink: 0;
-          font-size: 13px;
+          font-size: 12px;
+          font-weight: 500;
+          min-width: 60px;
         }
         
         .log-icon {
-          margin-right: 10px;
+          margin-right: 12px;
           font-weight: bold;
           flex-shrink: 0;
           width: 18px;
           text-align: center;
-          font-size: 15px;
+          font-size: 14px;
         }
         
         .log-message {
           flex-grow: 1;
           word-break: break-word;
-          color: #e2e8f0;
+          color: var(--on-surface);
+          font-weight: 500;
         }
         
         .log-success {
-          background-color: rgba(45, 206, 137, 0.1);
-          border-left: 3px solid var(--success);
+          border-left: 4px solid var(--success);
+          background-color: rgba(16, 185, 129, 0.08);
         }
         
         .log-error {
-          background-color: rgba(245, 54, 92, 0.1);
-          border-left: 3px solid var(--error);
+          border-left: 4px solid var(--error);
+          background-color: rgba(239, 68, 68, 0.08);
         }
         
         .log-info {
-          background-color: rgba(94, 114, 228, 0.1);
-          border-left: 3px solid var(--info);
+          border-left: 4px solid var(--info);
+          background-color: rgba(59, 130, 246, 0.08);
         }
         
         .log-warning {
-          background-color: rgba(251, 99, 64, 0.1);
-          border-left: 3px solid var(--warning);
+          border-left: 4px solid var(--warning);
+          background-color: rgba(245, 158, 11, 0.08);
         }
         
         .log-success .log-icon {
@@ -736,235 +874,407 @@ String htmlPage() {
           color: var(--warning);
         }
         
-        .grid {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 24px;
-        }
-        
-        .panel {
-          background-color: var(--surface);
-          border-radius: 8px;
-          padding: 16px;
-          margin-bottom: 16px;
+        /* Buttons and toggles */
+        .icon-button {
+          width: 40px;
+          height: 40px;
+          border-radius: 10px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: var(--surface);
           border: 1px solid var(--border);
-          transition: all 0.3s ease;
-        }
-        
-        .dark-mode .panel {
-          background-color: var(--dark-surface);
-          border-color: var(--dark-border);
-        }
-        
-        .panel-header {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-bottom: 12px;
+          color: var(--on-surface);
           cursor: pointer;
+          transition: all 0.2s;
         }
         
-        .panel-title {
-          font-weight: 500;
+        .icon-button:hover {
+          background: var(--hover);
           color: var(--primary);
-          display: flex;
-          align-items: center;
-          gap: 8px;
         }
         
-        .panel-content {
-          display: none;
+        .dark-mode-toggle {
+          background: var(--surface);
+          border: 1px solid var(--border);
+          color: var(--on-surface);
         }
         
-        .panel.active .panel-content {
-          display: block;
+        .dark-mode-toggle:hover {
+          background: var(--hover);
         }
         
+        /* Footer */
         .footer {
           background-color: var(--surface);
           color: var(--on-surface-light);
-          padding: 16px;
+          padding: 20px 24px;
           text-align: center;
           font-size: 14px;
           border-top: 1px solid var(--border);
-          transition: all 0.3s ease;
+          margin-top: auto;
         }
         
-        .dark-mode .footer {
-          background-color: var(--dark-surface);
-          color: var(--dark-on-surface-light);
-          border-top-color: var(--dark-border);
+        /* Animations */
+        @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+          0% { opacity: 1; }
+          50% { opacity: 0.5; }
+          100% { opacity: 1; }
+        }
+        
+        .fade-in {
+          animation: fadeIn 0.5s ease forwards;
+        }
+        
+        .pulse {
+          animation: pulse 2s infinite;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+          .app-container {
+            flex-direction: column;
+          }
+          
+          .sidebar {
+            width: 100%;
+            padding: 16px;
+            border-right: none;
+            border-bottom: 1px solid var(--border);
+          }
+          
+          .nav-items {
+            display: flex;
+            overflow-x: auto;
+            padding-bottom: 8px;
+          }
+          
+          .nav-item {
+            white-space: nowrap;
+          }
+          
+          .control-panel {
+            grid-template-columns: 1fr;
+          }
         }
         
         @media (max-width: 768px) {
-          .grid {
+          .status-grid {
             grid-template-columns: 1fr;
           }
           
-          .status-bar {
+          .sensor-grid {
             grid-template-columns: 1fr;
           }
           
           .header {
             flex-direction: column;
             align-items: flex-start;
-            gap: 12px;
+            gap: 16px;
           }
           
-          .dark-mode-toggle {
-            position: static;
-            margin-top: 10px;
+          .header-actions {
+            width: 100%;
+            justify-content: space-between;
           }
           
-          .card {
-            padding: 20px;
+          .main-content {
+            padding: 16px;
+          }
+        }
+        
+        @media (max-width: 480px) {
+          .sensor-details {
+            grid-template-columns: 1fr;
           }
         }
       </style>
     </head>
     <body>
-      <div class="container">
-        <div class="header">
-          <h1><span class="material-icons-outlined">monitor</span> IoT Sensor Dashboard</h1>
-          <button class="dark-mode-toggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">
-            <span class="material-icons-outlined">)rawliteral" + darkModeIcon + R"rawliteral(</span>
-          </button>
-        </div>
-        
-        <div class="status-bar">
-          <div class="status-item">
-            <div class="status-label"><span class="material-icons-outlined">wifi</span>WiFi Status</div>
-            <div class="status-value wifi-)rawliteral" + (WiFi.status() == WL_CONNECTED ? "connected" : "disconnected") + R"rawliteral(" id="wifi-status">)rawliteral" + (WiFi.status() == WL_CONNECTED ? "Connected" : "Disconnected") + R"rawliteral(</div>
-          </div>
-          <div class="status-item">
-            <div class="status-label"><span class="material-icons-outlined">label</span>Current Label</div>
-            <div class="status-value" id="current-label">)rawliteral" + currentLabel + R"rawliteral(</div>
-          </div>
-          <div class="status-item">
-            <div class="status-label"><span class="material-icons-outlined">send</span>Sending Status</div>
-            <div class="status-value )rawliteral" + (isPaused ? "sending-paused" : "sending-active") + R"rawliteral(" id="sending-status">)rawliteral" + (isPaused ? "Paused" : "Active") + R"rawliteral(</div>
-          </div>
-          <div class="status-item">
-            <div class="status-label"><span class="material-icons-outlined">schedule</span>Uptime</div>
-            <div class="status-value" id="uptime">0s</div>
-          </div>
-          <div class="status-item">
-            <div class="status-label"><span class="material-icons-outlined">access_time</span>Local Time</div>
-            <div class="status-value" id="localtime">N/A</div>
-          </div>
-        </div>
-        
-        <!-- Sensor Cards Grid -->
-        <div class="sensor-grid">
-          <!-- BH1750 Light Sensor Card -->
-          <div class="sensor-card">
-            <div class="sensor-header">
-              <span class="material-icons-outlined sensor-icon">light_mode</span>
-              <h3 class="sensor-title">BH1750 Light Sensor</h3>
+      <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+          <div class="logo">
+            <div class="logo-icon">
+              <span class="material-icons-round">sensors</span>
             </div>
-            <div class="sensor-value" id="lux-value">0.00<span class="sensor-unit">lux</span></div>
+            <div class="logo-text">FruitSense Pro</div>
           </div>
           
-          <!-- TGS2600 Sensor Card -->
-          <div class="sensor-card">
-            <div class="sensor-header">
-              <span class="material-icons-outlined sensor-icon">air</span>
-              <h3 class="sensor-title">TGS2600 Gas Sensor</h3>
-            </div>
-            <div class="sensor-value" id="rs-value">0<span class="sensor-unit">Ω</span></div>
-            <div class="sensor-details">
-              <div class="sensor-detail">
-                Raw: <span class="detail-value" id="raw-value">0</span>
-              </div>
-              <div class="sensor-detail">
-                V_adc: <span class="detail-value" id="v-adc-value">0.000</span>V
-              </div>
-              <div class="sensor-detail">
-                V_sensor: <span class="detail-value" id="v-sensor-value">0.000</span>V
-              </div>
-              <div class="sensor-detail">
-                Rs: <span class="detail-value" id="rs-detail-value">0</span>Ω
-              </div>
+          <div class="nav-section">
+            <div class="nav-title">Main Navigation</div>
+            <div class="nav-items">
+              <a href="#" class="nav-item active">
+                <span class="material-icons-round nav-icon">dashboard</span>
+                <span>Dashboard</span>
+              </a>
+              <a href="#" class="nav-item">
+                <span class="material-icons-round nav-icon">show_chart</span>
+                <span>Analytics</span>
+              </a>
+              <a href="#" class="nav-item">
+                <span class="material-icons-round nav-icon">notifications</span>
+                <span>Alerts</span>
+              </a>
+              <a href="#" class="nav-item">
+                <span class="material-icons-round nav-icon">settings</span>
+                <span>Settings</span>
+              </a>
             </div>
           </div>
           
-          <!-- BME280 Environmental Sensor Card -->
-          <div class="sensor-card">
-            <div class="sensor-header">
-              <span class="material-icons-outlined sensor-icon">thermostat</span>
-              <h3 class="sensor-title">BME280 Environmental Sensor</h3>
-            </div>
-            <div class="sensor-details">
-              <div class="sensor-detail">
-                Temperature: <span class="detail-value" id="temp-value">0.00</span>°C
-              </div>
-              <div class="sensor-detail">
-                Humidity: <span class="detail-value" id="hum-value">0.00</span>%
-              </div>
-              <div class="sensor-detail">
-                Pressure: <span class="detail-value" id="pres-value">0.00</span>hPa
-              </div>
-              <div class="sensor-detail">
-                Altitude: <span class="detail-value" id="alt-value">0.00</span>m
-              </div>
+          <div class="nav-section">
+            <div class="nav-title">System</div>
+            <div class="nav-items">
+              <a href="#" class="nav-item">
+                <span class="material-icons-round nav-icon">dns</span>
+                <span>Device Info</span>
+              </a>
+              <a href="#" class="nav-item">
+                <span class="material-icons-round nav-icon">history</span>
+                <span>History</span>
+              </a>
+              <a href="#" class="nav-item">
+                <span class="material-icons-round nav-icon">help</span>
+                <span>Help & Support</span>
+              </a>
             </div>
           </div>
-        </div>
-        
-        <div class="grid">
-          <div>
-            <div class="panel">
-              <div class="panel-header" onclick="togglePanel(this)">
-                <h2 class="panel-title"><span class="material-icons-outlined">tune</span>Sensor Configuration</h2>
-                <span class="material-icons-outlined">expand_more</span>
-              </div>
-              <div class="panel-content">
-                <form id="label-form" onsubmit="event.preventDefault(); setLabel()">
-                  <div class="form-group">
-                    <label for="label">Select Label</label>
-                    <select name="label" id="label">
-                      <option value="clean_air" )rawliteral" + selectedClean + R"rawliteral(>Clean Air</option>
-                      <option value="raw_fruit" )rawliteral" + selectedRaw + R"rawliteral(>Raw Fruit</option>
-                      <option value="ripe_fruit" )rawliteral" + selectedRipe + R"rawliteral(>Ripe Fruit</option>
-                    </select>
-                  </div>
-                  <button type="submit">
-                    <span class="material-icons-outlined">update</span>
-                    Update Label
-                  </button>
-                </form>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+          <div class="header">
+            <h1 class="header-title">Sensor Dashboard</h1>
+            <div class="header-actions">
+              <button class="icon-button dark-mode-toggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">
+                <span class="material-icons-round">)rawliteral" + darkModeIcon + R"rawliteral(</span>
+              </button>
+              <button class="icon-button" title="Notifications">
+                <span class="material-icons-round">notifications</span>
+              </button>
+              <button class="icon-button" title="User Profile">
+                <span class="material-icons-round">account_circle</span>
+              </button>
+            </div>
+          </div>
+          
+          <!-- Status Grid -->
+          <div class="status-grid">
+            <div class="status-card fade-in">
+              <div class="status-header">
+                <div class="status-icon wifi-icon">
+                  <span class="material-icons-round">wifi</span>
+                </div>
+                <div>
+                  <div class="status-name">WiFi Status</div>
+                  <div class="status-value wifi-)rawliteral" + wifiStatusClass + R"rawliteral(" id="wifi-status">)rawliteral" + wifiStatusText + R"rawliteral(</div>
+                </div>
               </div>
             </div>
             
-            <div class="panel">
-              <div class="panel-header" onclick="togglePanel(this)">
-                <h2 class="panel-title"><span class="material-icons-outlined">play_pause</span>Data Control</h2>
-                <span class="material-icons-outlined">expand_more</span>
+            <div class="status-card fade-in" style="animation-delay: 0.1s">
+              <div class="status-header">
+                <div class="status-icon label-icon">
+                  <span class="material-icons-round">label</span>
+                </div>
+                <div>
+                  <div class="status-name">Current Label</div>
+                  <div class="status-value" id="current-label">)rawliteral" + currentLabel + R"rawliteral(</div>
+                </div>
               </div>
-              <div class="panel-content">
-                <form id="pause-form" onsubmit="event.preventDefault(); togglePause()">
-                  <button class="btn-pause )rawliteral" + (isPaused ? "paused" : "") + R"rawliteral(" type="submit" id="pause-button">
-                    <span class="material-icons-outlined">)rawliteral" + (isPaused ? "play_arrow" : "pause") + R"rawliteral(</span>
-                    )rawliteral" + pauseButtonText + R"rawliteral(
-                  </button>
-                </form>
+            </div>
+            
+            <div class="status-card fade-in" style="animation-delay: 0.2s">
+              <div class="status-header">
+                <div class="status-icon send-icon">
+                  <span class="material-icons-round">send</span>
+                </div>
+                <div>
+                  <div class="status-name">Sending Status</div>
+                  <div class="status-value )rawliteral" + sendingStatusClass + R"rawliteral(" id="sending-status">)rawliteral" + sendingStatusText + R"rawliteral(</div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="status-card fade-in" style="animation-delay: 0.3s">
+              <div class="status-header">
+                <div class="status-icon uptime-icon">
+                  <span class="material-icons-round">timer</span>
+                </div>
+                <div>
+                  <div class="status-name">Uptime</div>
+                  <div class="status-value" id="uptime">0s</div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="status-card fade-in" style="animation-delay: 0.4s">
+              <div class="status-header">
+                <div class="status-icon time-icon">
+                  <span class="material-icons-round">schedule</span>
+                </div>
+                <div>
+                  <div class="status-name">Local Time</div>
+                  <div class="status-value" id="localtime">N/A</div>
+                </div>
               </div>
             </div>
           </div>
           
-          <div class="card">
-            <h2 class="card-title"><span class="material-icons-outlined">list_alt</span>Sensor Logs</h2>
-            <div class="log-controls">
-              <select class="log-filter" id="log-filter" onchange="filterLogs()">
-                <option value="all">All Logs</option>
-                <option value="info">Info</option>
-                <option value="success">Success</option>
-                <option value="warning">Warning</option>
-                <option value="error">Error</option>
-              </select>
+          <!-- Sensor Cards Grid -->
+          <div class="sensor-grid">
+            <!-- BH1750 Light Sensor Card -->
+            <div class="sensor-card fade-in">
+              <div class="sensor-header">
+                <div class="sensor-icon-container light-icon">
+                  <span class="material-icons-round">light_mode</span>
+                </div>
+                <h3 class="sensor-title">BH1750 Light Sensor</h3>
+              </div>
+              <div class="sensor-value" id="lux-value">0.00<span class="sensor-unit">lux</span></div>
             </div>
-            <div class="logs-container">
-              <div class="logs" id="logs">
+            
+            <!-- TGS2600 Sensor Card -->
+            <div class="sensor-card fade-in" style="animation-delay: 0.1s">
+              <div class="sensor-header">
+                <div class="sensor-icon-container gas-icon">
+                  <span class="material-icons-round">air</span>
+                </div>
+                <h3 class="sensor-title">TGS2600 Gas Sensor</h3>
+              </div>
+              <div class="sensor-value" id="rs-value">0<span class="sensor-unit">Ω</span></div>
+              <div class="sensor-details">
+                <div class="sensor-detail">
+                  <div class="detail-label">Raw Value</div>
+                  <div class="detail-value" id="raw-value">0</div>
+                </div>
+                <div class="sensor-detail">
+                  <div class="detail-label">ADC Voltage</div>
+                  <div class="detail-value" id="v-adc-value">0.000V</div>
+                </div>
+                <div class="sensor-detail">
+                  <div class="detail-label">Sensor Voltage</div>
+                  <div class="detail-value" id="v-sensor-value">0.000V</div>
+                </div>
+                <div class="sensor-detail">
+                  <div class="detail-label">Resistance</div>
+                  <div class="detail-value" id="rs-detail-value">0Ω</div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- BME280 Environmental Sensor Card -->
+            <div class="sensor-card fade-in" style="animation-delay: 0.2s">
+              <div class="sensor-header">
+                <div class="sensor-icon-container env-icon">
+                  <span class="material-icons-round">thermostat</span>
+                </div>
+                <h3 class="sensor-title">BME280 Environmental Sensor</h3>
+              </div>
+              <div class="sensor-details">
+                <div class="sensor-detail">
+                  <div class="detail-label">Temperature</div>
+                  <div class="detail-value" id="temp-value">0.00°C</div>
+                </div>
+                <div class="sensor-detail">
+                  <div class="detail-label">Humidity</div>
+                  <div class="detail-value" id="hum-value">0.00%</div>
+                </div>
+                <div class="sensor-detail">
+                  <div class="detail-label">Pressure</div>
+                  <div class="detail-value" id="pres-value">0.00hPa</div>
+                </div>
+                <div class="sensor-detail">
+                  <div class="detail-label">Altitude</div>
+                  <div class="detail-value" id="alt-value">0.00m</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Control Panel -->
+          <div class="control-panel">
+            <div class="control-card fade-in">
+              <div class="card-header">
+                <h2 class="card-title">
+                  <span class="material-icons-round">tune</span>
+                  Sensor Configuration
+                </h2>
+              </div>
+              <form id="label-form" onsubmit="event.preventDefault(); setLabel()">
+                <div class="form-group">
+                  <label for="label" class="form-label">Select Data Label</label>
+                  <select name="label" id="label">
+                    <option value="clean_air" )rawliteral" + selectedClean + R"rawliteral(>Clean Air</option>
+                    <option value="raw_fruit" )rawliteral" + selectedRaw + R"rawliteral(>Raw Fruit</option>
+                    <option value="ripe_fruit" )rawliteral" + selectedRipe + R"rawliteral(>Ripe Fruit</option>
+                  </select>
+                </div>
+                <button type="submit">
+                  <span class="material-icons-round">update</span>
+                  Update Label
+                </button>
+              </form>
+            </div>
+            
+            <div class="control-card fade-in" style="animation-delay: 0.1s">
+              <div class="card-header">
+                <h2 class="card-title">
+                  <span class="material-icons-round">play_pause</span>
+                  Data Transmission
+                </h2>
+              </div>
+              <form id="pause-form" onsubmit="event.preventDefault(); togglePause()">
+                <div class="form-group">
+                  <label class="form-label">Data Sending Control</label>
+                  <button class="btn-pause )rawliteral" + (isPaused ? "paused" : "") + R"rawliteral(" type="submit" id="pause-button">
+                    <span class="material-icons-round">)rawliteral" + (isPaused ? "play_arrow" : "pause") + R"rawliteral(</span>
+                    )rawliteral" + pauseButtonText + R"rawliteral( Sending
+                  </button>
+                </div>
+              </form>
+              <div class="form-group">
+                <label class="form-label">Transmission Interval</label>
+                <select id="interval-selector">
+                  <option value="2000">2 seconds</option>
+                  <option value="5000">5 seconds</option>
+                  <option value="10000">10 seconds</option>
+                  <option value="30000">30 seconds</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Logs Container -->
+          <div class="logs-container fade-in" style="animation-delay: 0.2s">
+            <div class="logs-header">
+              <h2 class="card-title">
+                <span class="material-icons-round">list_alt</span>
+                System Logs
+              </h2>
+              <div class="log-controls">
+                <select class="log-filter" id="log-filter" onchange="filterLogs()">
+                  <option value="all">All Logs</option>
+                  <option value="info">Info</option>
+                  <option value="success">Success</option>
+                  <option value="warning">Warning</option>
+                  <option value="error">Error</option>
+                </select>
+                <button class="icon-button" onclick="clearLogs()" title="Clear Logs">
+                  <span class="material-icons-round">clear_all</span>
+                </button>
+                <button class="icon-button" onclick="exportLogs()" title="Export Logs">
+                  <span class="material-icons-round">download</span>
+                </button>
+              </div>
+            </div>
+            <div class="logs" id="logs">
   )rawliteral";
   
   // Add existing logs in chronological order (newest at bottom)
@@ -976,14 +1286,13 @@ String htmlPage() {
   }
   
   page += R"rawliteral(
-              </div>
             </div>
           </div>
-        </div>
+        </main>
       </div>
       
       <footer class="footer">
-        Chella Vignesh K P - M24DE3025 - MTP-2
+        FruitSense Pro &copy; 2023 | Chella Vignesh K P - M24DE3025 - MTP-2
       </footer>
       
       <script>
@@ -999,14 +1308,41 @@ String htmlPage() {
           autoScroll = isNearBottom;
         });
         
-        function togglePanel(header) {
-          const panel = header.parentElement;
-          panel.classList.toggle('active');
-          const icon = header.querySelector('.material-icons-outlined:last-child');
-          if (panel.classList.contains('active')) {
-            icon.textContent = 'expand_less';
-          } else {
-            icon.textContent = 'expand_more';
+        // Initialize components
+        function initComponents() {
+          // Initialize tooltips
+          const tooltips = document.querySelectorAll('[title]');
+          tooltips.forEach(el => {
+            el.addEventListener('mouseenter', showTooltip);
+            el.addEventListener('mouseleave', hideTooltip);
+          });
+          
+          // Initialize animations
+          const animatedElements = document.querySelectorAll('.fade-in');
+          animatedElements.forEach((el, index) => {
+            el.style.animationDelay = `${index * 0.1}s`;
+          });
+          
+          // Set initial filter
+          const filter = document.getElementById('log-filter').value;
+          filterLogs(filter);
+        }
+        
+        function showTooltip(e) {
+          const tooltip = document.createElement('div');
+          tooltip.className = 'tooltip';
+          tooltip.textContent = e.target.getAttribute('title');
+          document.body.appendChild(tooltip);
+          
+          const rect = e.target.getBoundingClientRect();
+          tooltip.style.top = `${rect.top - tooltip.offsetHeight - 5}px`;
+          tooltip.style.left = `${rect.left + rect.width / 2 - tooltip.offsetWidth / 2}px`;
+        }
+        
+        function hideTooltip() {
+          const tooltip = document.querySelector('.tooltip');
+          if (tooltip) {
+            tooltip.remove();
           }
         }
         
@@ -1014,8 +1350,9 @@ String htmlPage() {
           fetch('/toggle-dark-mode')
             .then(() => {
               document.documentElement.classList.toggle('dark-mode');
-              const icon = document.querySelector('.dark-mode-toggle .material-icons-outlined');
+              const icon = document.querySelector('.dark-mode-toggle .material-icons-round');
               icon.textContent = document.documentElement.classList.contains('dark-mode') ? 'light_mode' : 'dark_mode';
+              localStorage.setItem('darkMode', document.documentElement.classList.contains('dark-mode'));
             });
         }
         
@@ -1041,22 +1378,39 @@ String htmlPage() {
         }
         
         function smoothScrollToBottom() {
-          const start = logsElement.scrollTop;
-          const end = logsElement.scrollHeight - logsElement.clientHeight;
-          const duration = 300;
-          const startTime = performance.now();
-          
-          function scrollStep(timestamp) {
-            const elapsed = timestamp - startTime;
-            const progress = Math.min(elapsed / duration, 1);
-            logsElement.scrollTop = start + (end - start) * progress;
-            
-            if (progress < 1) {
-              window.requestAnimationFrame(scrollStep);
-            }
+          logsElement.scrollTo({
+            top: logsElement.scrollHeight,
+            behavior: 'smooth'
+          });
+        }
+        
+        function clearLogs() {
+          if (confirm('Are you sure you want to clear all logs?')) {
+            logsElement.innerHTML = '';
           }
+        }
+        
+        function exportLogs() {
+          const logEntries = logsElement.querySelectorAll('.log-entry');
+          let logText = 'FruitSense Pro - System Logs\n';
+          logText += 'Generated: ' + new Date().toLocaleString() + '\n\n';
           
-          window.requestAnimationFrame(scrollStep);
+          logEntries.forEach(entry => {
+            if (entry.style.display !== 'none') {
+              logText += entry.querySelector('.log-timestamp').textContent + ' ';
+              logText += entry.querySelector('.log-message').textContent + '\n';
+            }
+          });
+          
+          const blob = new Blob([logText], { type: 'text/plain' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'fruitsense-logs-' + new Date().toISOString().split('T')[0] + '.txt';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
         }
         
         function setLabel() {
@@ -1091,9 +1445,9 @@ String htmlPage() {
               
               // Update pause button
               const pauseButton = document.getElementById('pause-button');
-              pauseButton.textContent = data.isPaused ? 'Resume' : 'Pause';
+              pauseButton.textContent = data.isPaused ? 'Resume Sending' : 'Pause Sending';
               pauseButton.className = data.isPaused ? 'btn-pause paused' : 'btn-pause';
-              pauseButton.querySelector('.material-icons-outlined').textContent = data.isPaused ? 'play_arrow' : 'pause';
+              pauseButton.querySelector('.material-icons-round').textContent = data.isPaused ? 'play_arrow' : 'pause';
               
               // Update WiFi status
               fetch('/wifi-status')
@@ -1117,15 +1471,15 @@ String htmlPage() {
               // Update gas sensor
               document.getElementById('rs-value').innerHTML = Math.round(data.rs) + '<span class="sensor-unit">Ω</span>';
               document.getElementById('raw-value').textContent = Math.round(data.raw);
-              document.getElementById('v-adc-value').textContent = data.v_adc.toFixed(3);
-              document.getElementById('v-sensor-value').textContent = data.v_sensor.toFixed(3);
-              document.getElementById('rs-detail-value').textContent = Math.round(data.rs);
+              document.getElementById('v-adc-value').textContent = data.v_adc.toFixed(3) + 'V';
+              document.getElementById('v-sensor-value').textContent = data.v_sensor.toFixed(3) + 'V';
+              document.getElementById('rs-detail-value').textContent = Math.round(data.rs) + 'Ω';
               
               // Update BME280 sensor
-              document.getElementById('temp-value').textContent = data.temperature.toFixed(2);
-              document.getElementById('hum-value').textContent = data.humidity.toFixed(2);
-              document.getElementById('pres-value').textContent = data.pressure.toFixed(2);
-              document.getElementById('alt-value').textContent = data.altitude.toFixed(2);
+              document.getElementById('temp-value').textContent = data.temperature.toFixed(2) + '°C';
+              document.getElementById('hum-value').textContent = data.humidity.toFixed(2) + '%';
+              document.getElementById('pres-value').textContent = data.pressure.toFixed(2) + 'hPa';
+              document.getElementById('alt-value').textContent = data.altitude.toFixed(2) + 'm';
               
               // Update time and uptime
               document.getElementById('uptime').textContent = data.uptime;
@@ -1156,6 +1510,13 @@ String htmlPage() {
             });
         }
         
+        // Check for saved dark mode preference
+        if (localStorage.getItem('darkMode') === 'true') {
+          document.documentElement.classList.add('dark-mode');
+          const icon = document.querySelector('.dark-mode-toggle .material-icons-round');
+          if (icon) icon.textContent = 'light_mode';
+        }
+        
         // Update logs every second
         setInterval(fetchLogs, 1000);
         // Update status every 2 seconds
@@ -1165,14 +1526,7 @@ String htmlPage() {
         
         // Initial load
         document.addEventListener('DOMContentLoaded', function() {
-          // Open all panels by default on desktop
-          if (window.innerWidth > 768) {
-            document.querySelectorAll('.panel').forEach(panel => {
-              panel.classList.add('active');
-              panel.querySelector('.material-icons-outlined:last-child').textContent = 'expand_less';
-            });
-          }
-          
+          initComponents();
           updateStatus();
           updateSensorData();
           smoothScrollToBottom();
@@ -1258,30 +1612,39 @@ unsigned long lastSensorUpdate = 0;
 
 void loop() {
   server.handleClient();
-
-  // Update sensor readings every second
-  if (millis() - lastSensorUpdate >= 1000) {
-    lastSensorUpdate = millis();
-    readSensor(rawValue, v_adcValue, v_sensorValue, rsValue, luxValue, tempValue, humValue, presValue, altValue);
-  }
-
   // Send data to server every 2 seconds
   if (millis() - lastSend >= 2000) { 
     lastSend = millis();
 
+    // 1. READ SENSORS FRESH FOR THIS SEND CYCLE
+    float currentRaw, currentV_adc, currentV_sensor, currentRs, currentLux, currentTemp, currentHum, currentPres, currentAlt;
+    readSensor(currentRaw, currentV_adc, currentV_sensor, currentRs, currentLux, currentTemp, currentHum, currentPres, currentAlt);
+
+    // 2. CREATE JSON USING THE FRESHLY READ VALUES
     String json = "{";
     json += "\"label\":\"" + currentLabel + "\",";
     json += "\"timestamp\":" + String(millis()) + ",";
-    json += "\"raw\":" + String(rawValue, 0) + ",";
-    json += "\"v_adc\":" + String(v_adcValue, 3) + ",";
-    json += "\"v_sensor\":" + String(v_sensorValue, 3) + ",";
-    json += "\"Rs\":" + String(rsValue, 0) + ",";
-    json += "\"lux\":" + String(luxValue, 2) + ",";
-    json += "\"temperature\":" + String(tempValue, 2) + ",";
-    json += "\"humidity\":" + String(humValue, 2) + ",";
-    json += "\"pressure\":" + String(presValue, 2) + ",";
-    json += "\"altitude\":" + String(altValue, 2);
+    json += "\"raw\":" + String(currentRaw, 0) + ",";
+    json += "\"v_adc\":" + String(currentV_adc, 3) + ",";
+    json += "\"v_sensor\":" + String(currentV_sensor, 3) + ",";
+    json += "\"Rs\":" + String(currentRs, 0) + ",";
+    json += "\"lux\":" + String(currentLux, 2) + ",";
+    json += "\"temperature\":" + String(currentTemp, 2) + ",";
+    json += "\"humidity\":" + String(currentHum, 2) + ",";
+    json += "\"pressure\":" + String(currentPres, 2) + ",";
+    json += "\"altitude\":" + String(currentAlt, 2);
     json += "}";
+
+    // 3. UPDATE GLOBAL VARIABLES SO WEB UI GETS THE SAME LATEST VALUES
+    rawValue = currentRaw;
+    v_adcValue = currentV_adc;
+    v_sensorValue = currentV_sensor;
+    rsValue = currentRs;
+    luxValue = currentLux;
+    tempValue = currentTemp;
+    humValue = currentHum;
+    presValue = currentPres;
+    altValue = currentAlt;
 
     if (isPaused) {
       addLog("warning", "Data not sent (paused): " + json);
@@ -1300,6 +1663,7 @@ void loop() {
         } else if (httpResponseCode > 0) {
           // Server responded but with an error code
           addLog("error", "POST failed with code: " + String(httpResponseCode));
+
         } else {
           // No response received (connection failed)
           addLog("error", "POST failed: " + String(http.errorToString(httpResponseCode).c_str()));
