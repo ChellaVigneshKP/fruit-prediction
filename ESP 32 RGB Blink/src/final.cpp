@@ -30,8 +30,8 @@ float presValue = 0;
 float altValue = 0;
 
 // ====== WIFI CONFIG ======
-#define WIFI_SSID       "Chella_Wave_2.4"
-#define WIFI_PASS       "Yellow_house1&2"
+#define WIFI_SSID       "ssid"
+#define WIFI_PASS       "paaassword"
 
 // ====== NTP CONFIG ======
 const char* ntpServer = "time.google.com";
