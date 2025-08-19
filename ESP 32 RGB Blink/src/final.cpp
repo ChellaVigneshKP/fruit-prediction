@@ -30,8 +30,8 @@ float presValue = 0;
 float altValue = 0;
 
 // ====== WIFI CONFIG ======
-#define WIFI_SSID       "ssid"
-#define WIFI_PASS       "paaassword"
+#define WIFI_SSID       "Chella_Wave_2.4"
+#define WIFI_PASS       "Yellow_house1&2"
 
 // ====== NTP CONFIG ======
 const char* ntpServer = "time.google.com";
@@ -1293,9 +1293,15 @@ void loop() {
         http.addHeader("Content-Type", "application/json");
 
         int httpResponseCode = http.POST(json);
-        if (httpResponseCode > 0) {
+        
+        // Check for successful response (codes 200-299)
+        if (httpResponseCode >= 200 && httpResponseCode < 300) {
           addLog("success", "POST success, code: " + String(httpResponseCode));
+        } else if (httpResponseCode > 0) {
+          // Server responded but with an error code
+          addLog("error", "POST failed with code: " + String(httpResponseCode));
         } else {
+          // No response received (connection failed)
           addLog("error", "POST failed: " + String(http.errorToString(httpResponseCode).c_str()));
         }
         http.end();
