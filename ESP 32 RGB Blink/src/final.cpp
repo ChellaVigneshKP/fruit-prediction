@@ -23,28 +23,28 @@ BH1750 lightMeter;
 
 // ====== BME280 CONFIG ======
 Adafruit_BME280 bme;
-#define SEALEVELPRESSURE_HPA (1013.25)  // Adjust to your local pressure
+#define SEALEVELPRESSURE_HPA (1013.25) // Adjust to your local pressure
 float tempValue = 0;
 float humValue = 0;
 float presValue = 0;
 float altValue = 0;
 
 // ====== WIFI CONFIG ======
-#define WIFI_SSID       "Chella_Wave_2.4"
-#define WIFI_PASS       "Yellow_house1&2"
+#define WIFI_SSID "Chella_Wave_2.4"
+#define WIFI_PASS "Yellow_house1&2"
 
 // ====== NTP CONFIG ======
-const char* ntpServer = "time.google.com";
-const long  gmtOffset_sec = 19800;  // +5:30 for IST
-const int   daylightOffset_sec = 0;
+const char *ntpServer = "time.google.com";
+const long gmtOffset_sec = 19800; // +5:30 for IST
+const int daylightOffset_sec = 0;
 
 // ====== BACKEND CONFIG ======
 String serverUrl = "https://fruit-prediction.onrender.com/sensor";
 
 // ====== WEB SERVER ======
 WebServer server(80);
-String currentLabel = "clean_air"; 
-bool isPaused = false; 
+String currentLabel = "clean_air";
+bool isPaused = false;
 String logs[20]; // Circular buffer for last 20 logs
 int logIndex = 0;
 bool newLogAvailable = false;
@@ -74,74 +74,92 @@ String formatUptime();
 String getLocalTime();
 
 // ====== LOGGING FUNCTIONS ======
-void addLog(String type, String message) {
+void addLog(String type, String message)
+{
   String logClass = "log-" + type;
   String timestamp = String(millis() / 1000) + "s";
   String icon = "";
-  
-  if (type == "success") icon = "✓";
-  else if (type == "error") icon = "✗";
-  else if (type == "warning") icon = "⚠";
-  else if (type == "info") icon = "ℹ";
-  
+
+  if (type == "success")
+    icon = "✓";
+  else if (type == "error")
+    icon = "✗";
+  else if (type == "warning")
+    icon = "⚠";
+  else if (type == "info")
+    icon = "ℹ";
+
   String logEntry = "<div class='log-entry " + logClass + "'><span class='log-timestamp'>[" + timestamp + "]</span> <span class='log-icon'>" + icon + "</span> <span class='log-message'>" + message + "</span></div>";
-  
+
   logs[logIndex] = logEntry;
   logIndex = (logIndex + 1) % 20;
   newLogAvailable = true;
-  
+
   Serial.println("[" + timestamp + "] " + message);
 }
 
 // ====== TIME FUNCTIONS ======
-String formatUptime() {
+String formatUptime()
+{
   unsigned long seconds = millis() / 1000;
   unsigned long minutes = seconds / 60;
   unsigned long hours = minutes / 60;
-  
+
   seconds %= 60;
   minutes %= 60;
-  
-  if (hours > 0) {
+
+  if (hours > 0)
+  {
     return String(hours) + "h " + String(minutes) + "m " + String(seconds) + "s";
-  } else if (minutes > 0) {
+  }
+  else if (minutes > 0)
+  {
     return String(minutes) + "m " + String(seconds) + "s";
-  } else {
+  }
+  else
+  {
     return String(seconds) + "s";
   }
 }
 
-String getLocalTime() {
+String getLocalTime()
+{
   struct tm timeinfo;
-  if(!getLocalTime(&timeinfo)){
+  if (!getLocalTime(&timeinfo))
+  {
     return "N/A";
   }
-  
+
   char timeString[20];
   strftime(timeString, sizeof(timeString), "%H:%M:%S", &timeinfo);
   return String(timeString);
 }
 
 // ====== SERVER HANDLERS ======
-void handleRoot() {
+void handleRoot()
+{
   server.send(200, "text/html", htmlPage());
 }
 
-void handleSetLabel() {
-  if (server.hasArg("label")) {
+void handleSetLabel()
+{
+  if (server.hasArg("label"))
+  {
     currentLabel = server.arg("label");
     addLog("info", "Label changed to: " + currentLabel);
   }
   server.send(200, "application/json", "{\"success\":true}");
 }
 
-void handlePause() {
+void handlePause()
+{
   isPaused = !isPaused;
   addLog("info", isPaused ? "Data sending paused" : "Data sending resumed");
   server.send(200, "application/json", "{\"success\":true}");
 }
 
-void handleStatus() {
+void handleStatus()
+{
   String json = "{";
   json += "\"label\":\"" + currentLabel + "\",";
   json += "\"isPaused\":" + String(isPaused ? "true" : "false");
@@ -149,14 +167,16 @@ void handleStatus() {
   server.send(200, "application/json", json);
 }
 
-void handleWifiStatus() {
+void handleWifiStatus()
+{
   String json = "{";
   json += "\"connected\":" + String(WiFi.status() == WL_CONNECTED ? "true" : "false");
   json += "}";
   server.send(200, "application/json", json);
 }
 
-void handleSensorData() {
+void handleSensorData()
+{
   String json = "{";
   json += "\"raw\":" + String(rawValue, 0) + ",";
   json += "\"v_adc\":" + String(v_adcValue, 3) + ",";
@@ -173,34 +193,40 @@ void handleSensorData() {
   server.send(200, "application/json", json);
 }
 
-void handleGetLogs() {
+void handleGetLogs()
+{
   String logHtml;
   // Return logs in chronological order (newest at bottom)
-  for (int i = 0; i < 20; i++) {
+  for (int i = 0; i < 20; i++)
+  {
     int idx = (logIndex + i) % 20;
-    if (!logs[idx].isEmpty()) {
+    if (!logs[idx].isEmpty())
+    {
       logHtml += logs[idx];
     }
   }
   server.send(200, "text/html", logHtml);
 }
 
-void handleToggleDarkMode() {
+void handleToggleDarkMode()
+{
   darkMode = !darkMode;
   server.send(200, "application/json", "{\"success\":true}");
 }
 
 // ====== SENSOR READ ======
-void readSensor(float &raw, float &v_adc, float &v_sensor, float &Rs, float &lux, float &temp, float &hum, float &pres, float &alt) {
+void readSensor(float &raw, float &v_adc, float &v_sensor, float &Rs, float &lux, float &temp, float &hum, float &pres, float &alt)
+{
   // Read BH1750 light sensor
   lux = lightMeter.readLightLevel();
-  
+
   // Read ADS1115 sensor
   ads.readADC(0);
 
   const int N = 8;
   long sum = 0;
-  for (int i = 0; i < N; i++) {
+  for (int i = 0; i < N; i++)
+  {
     sum += ads.readADC(0);
     delay(5);
   }
@@ -208,15 +234,16 @@ void readSensor(float &raw, float &v_adc, float &v_sensor, float &Rs, float &lux
   v_adc = raw * (ADS_VREF / ADS_MAX);
   v_sensor = v_adc * ((Rtop + Rbot) / Rbot);
   Rs = (v_sensor > 0.001) ? (VC * RL / v_sensor) - RL : -1;
-  
+
   // Read BME280 sensor
-  temp = bme.readTemperature();             // °C
-  hum = bme.readHumidity();                 // %
-  pres = bme.readPressure() / 100.0F;       // hPa
+  temp = bme.readTemperature();                 // °C
+  hum = bme.readHumidity();                     // %
+  pres = bme.readPressure() / 100.0F;           // hPa
   alt = bme.readAltitude(SEALEVELPRESSURE_HPA); // meters
 }
 
-String htmlPage() {
+String htmlPage()
+{
   String pauseButtonText = isPaused ? "Resume" : "Pause";
   String selectedClean = currentLabel == "clean_air" ? "selected" : "";
   String selectedRaw = currentLabel == "raw_fruit" ? "selected" : "";
@@ -230,7 +257,8 @@ String htmlPage() {
 
   String page = R"rawliteral(
     <!DOCTYPE html>
-    <html class=")rawliteral" + darkModeClass + R"rawliteral(" lang="en">
+    <html class=")rawliteral" +
+                darkModeClass + R"rawliteral(" lang="en">
     <head>
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -801,10 +829,15 @@ String htmlPage() {
         }
         
         .log-controls {
-          display: flex;
-          gap: 8px;
-          flex-wrap: wrap;
-        }
+  display: flex;
+  gap: 8px;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+  .log-buttons {
+  display: flex;
+  gap: 8px;
+}
         
         .log-filter {
           padding: 8px 12px;
@@ -1122,6 +1155,22 @@ String htmlPage() {
           }
         }
 
+        @media (max-width: 768px) {
+  .log-controls {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    width: 100%;
+  }
+  
+  .log-filter {
+    flex-grow: 1;
+  }
+  
+  .log-buttons {
+    margin-left: auto;
+  }
+}
+
         /* Fix for header actions alignment on large screens */
         @media (min-width: 1024px) {
           .header-actions {
@@ -1214,7 +1263,8 @@ String htmlPage() {
               <h1 class="header-title">Sensor Dashboard</h1>
               <div class="header-actions">
                 <button class="icon-button dark-mode-toggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">
-                  <span class="material-icons-round">)rawliteral" + darkModeIcon + R"rawliteral(</span>
+                  <span class="material-icons-round">)rawliteral" +
+                darkModeIcon + R"rawliteral(</span>
                 </button>
                 <button class="icon-button" title="Notifications">
                   <span class="material-icons-round">notifications</span>
@@ -1235,7 +1285,8 @@ String htmlPage() {
                 </div>
                 <div>
                   <div class="status-name">WiFi Status</div>
-                  <div class="status-value wifi-)rawliteral" + wifiStatusClass + R"rawliteral(" id="wifi-status">)rawliteral" + wifiStatusText + R"rawliteral(</div>
+                  <div class="status-value wifi-)rawliteral" +
+                wifiStatusClass + R"rawliteral(" id="wifi-status">)rawliteral" + wifiStatusText + R"rawliteral(</div>
                 </div>
               </div>
             </div>
@@ -1247,7 +1298,8 @@ String htmlPage() {
                 </div>
                 <div>
                   <div class="status-name">Current Label</div>
-                  <div class="status-value" id="current-label">)rawliteral" + currentLabel + R"rawliteral(</div>
+                  <div class="status-value" id="current-label">)rawliteral" +
+                currentLabel + R"rawliteral(</div>
                 </div>
               </div>
             </div>
@@ -1259,7 +1311,8 @@ String htmlPage() {
                 </div>
                 <div>
                   <div class="status-name">Sending Status</div>
-                  <div class="status-value )rawliteral" + sendingStatusClass + R"rawliteral(" id="sending-status">)rawliteral" + sendingStatusText + R"rawliteral(</div>
+                  <div class="status-value )rawliteral" +
+                sendingStatusClass + R"rawliteral(" id="sending-status">)rawliteral" + sendingStatusText + R"rawliteral(</div>
                 </div>
               </div>
             </div>
@@ -1365,7 +1418,7 @@ String htmlPage() {
             <div class="control-card fade-in">
               <div class="card-header">
                 <h2 class="card-title">
-                  <span class="material-icons-round">tune</span>
+                  <span class="material-icons-round">sensors</span>
                   Sensor Configuration
                 </h2>
               </div>
@@ -1373,9 +1426,12 @@ String htmlPage() {
                 <div class="form-group">
                   <label for="label" class="form-label">Select Data Label</label>
                   <select name="label" id="label">
-                    <option value="clean_air" )rawliteral" + selectedClean + R"rawliteral(>Clean Air</option>
-                    <option value="raw_fruit" )rawliteral" + selectedRaw + R"rawliteral(>Raw Fruit</option>
-                    <option value="ripe_fruit" )rawliteral" + selectedRipe + R"rawliteral(>Ripe Fruit</option>
+                    <option value="clean_air" )rawliteral" +
+                selectedClean + R"rawliteral(>Clean Air</option>
+                    <option value="raw_fruit" )rawliteral" +
+                selectedRaw + R"rawliteral(>Raw Fruit</option>
+                    <option value="ripe_fruit" )rawliteral" +
+                selectedRipe + R"rawliteral(>Ripe Fruit</option>
                   </select>
                 </div>
                 <button type="submit">
@@ -1397,9 +1453,12 @@ String htmlPage() {
               <form id="pause-form" onsubmit="event.preventDefault(); togglePause()">
                 <div class="form-group">
                   <label class="form-label">Data Sending Control</label>
-                  <button class="btn-pause )rawliteral" + (isPaused ? "paused" : "") + R"rawliteral(" type="submit" id="pause-button">
-                    <span class="material-icons-round">)rawliteral" + (isPaused ? "play_arrow" : "pause") + R"rawliteral(</span>
-                    )rawliteral" + pauseButtonText + R"rawliteral( Sending
+                  <button class="btn-pause )rawliteral" +
+                (isPaused ? "paused" : "") + R"rawliteral(" type="submit" id="pause-button">
+                    <span class="material-icons-round">)rawliteral" +
+                (isPaused ? "play_arrow" : "pause") + R"rawliteral(</span>
+                    )rawliteral" +
+                pauseButtonText + R"rawliteral( Sending
                   </button>
                 </div>
               </form>
@@ -1430,25 +1489,29 @@ String htmlPage() {
                   <option value="warning">Warning</option>
                   <option value="error">Error</option>
                 </select>
-                <button class="icon-button" onclick="clearLogs()" title="Clear Logs">
-                  <span class="material-icons-round">clear_all</span>
-                </button>
-                <button class="icon-button" onclick="exportLogs()" title="Export Logs">
-                  <span class="material-icons-round">download</span>
-                </button>
+                <div class="log-buttons">
+                  <button class="icon-button" onclick="clearLogs()" title="Clear Logs">
+                    <span class="material-icons-round">clear_all</span>
+                  </button>
+                  <button class="icon-button" onclick="exportLogs()" title="Export Logs">
+                    <span class="material-icons-round">download</span>
+                  </button>
+                </div>
               </div>
             </div>
             <div class="logs" id="logs">
   )rawliteral";
-  
+
   // Add existing logs in chronological order (newest at bottom)
-  for (int i = 0; i < 20; i++) {
+  for (int i = 0; i < 20; i++)
+  {
     int idx = (logIndex + i) % 20;
-    if (!logs[idx].isEmpty()) {
+    if (!logs[idx].isEmpty())
+    {
       page += logs[idx];
     }
   }
-  
+
   page += R"rawliteral(
             </div>
           </div>
@@ -1723,61 +1786,72 @@ String htmlPage() {
     </body>
     </html>
   )rawliteral";
-  
+
   return page;
 }
 
-void setup() {
+void setup()
+{
   Serial.begin(115200);
   startTime = millis();
 
   // Initialize logs array
-  for (int i = 0; i < 20; i++) {
+  for (int i = 0; i < 20; i++)
+  {
     logs[i] = "";
   }
 
   // Initialize sensors
   Wire.begin(47, 48);
-  
+
   // Initialize BH1750
-  if (lightMeter.begin(BH1750::CONTINUOUS_HIGH_RES_MODE, 0x23)) {
+  if (lightMeter.begin(BH1750::CONTINUOUS_HIGH_RES_MODE, 0x23))
+  {
     Serial.println("BH1750 initialized successfully");
     addLog("success", "BH1750 light sensor initialized");
-  } else {
+  }
+  else
+  {
     Serial.println("Failed to initialize BH1750!");
     addLog("error", "Failed to initialize BH1750 light sensor");
   }
-  
+
   // Initialize ADS1115
-  if (!ads.begin()) {
+  if (!ads.begin())
+  {
     Serial.println("Failed to initialize ADS1115!");
     addLog("error", "Failed to initialize ADS1115 sensor");
-    while (1);
+    while (1)
+      ;
   }
   addLog("success", "ADS1115 sensor initialized");
-  
+
   // Initialize BME280
-  if (!bme.begin(0x77, &Wire)) {  // Try 0x76 if 0x77 doesn't work
+  if (!bme.begin(0x77, &Wire))
+  { // Try 0x76 if 0x77 doesn't work
     Serial.println("Failed to initialize BME280!");
     addLog("error", "Failed to initialize BME280 sensor");
-  } else {
+  }
+  else
+  {
     Serial.println("BME280 initialized successfully");
     addLog("success", "BME280 sensor initialized");
   }
-  
+
   // Connect to WiFi
   WiFi.begin(WIFI_SSID, WIFI_PASS);
   Serial.print("Connecting to WiFi");
   addLog("info", "Connecting to WiFi...");
-  
-  while (WiFi.status() != WL_CONNECTED) {
+
+  while (WiFi.status() != WL_CONNECTED)
+  {
     Serial.print(".");
     delay(500);
   }
-  
+
   addLog("success", "Connected to WiFi!");
   addLog("info", "IP Address: " + WiFi.localIP().toString());
-  
+
   // Initialize time
   configTime(gmtOffset_sec, daylightOffset_sec, ntpServer);
   addLog("info", "Time service initialized");
@@ -1798,10 +1872,12 @@ void setup() {
 unsigned long lastSend = 0;
 unsigned long lastSensorUpdate = 0;
 
-void loop() {
+void loop()
+{
   server.handleClient();
   // Send data to server every 2 seconds
-  if (millis() - lastSend >= 2000) { 
+  if (millis() - lastSend >= 2000)
+  {
     lastSend = millis();
 
     // 1. READ SENSORS FRESH FOR THIS SEND CYCLE
@@ -1834,30 +1910,40 @@ void loop() {
     presValue = currentPres;
     altValue = currentAlt;
 
-    if (isPaused) {
+    if (isPaused)
+    {
       addLog("warning", "Data not sent (paused): " + json);
-    } else {
+    }
+    else
+    {
       addLog("info", "Sending: " + json);
-      if (WiFi.status() == WL_CONNECTED) {
+      if (WiFi.status() == WL_CONNECTED)
+      {
         HTTPClient http;
         http.begin(serverUrl);
         http.addHeader("Content-Type", "application/json");
 
         int httpResponseCode = http.POST(json);
-        
+
         // Check for successful response (codes 200-299)
-        if (httpResponseCode >= 200 && httpResponseCode < 300) {
+        if (httpResponseCode >= 200 && httpResponseCode < 300)
+        {
           addLog("success", "POST success, code: " + String(httpResponseCode));
-        } else if (httpResponseCode > 0) {
+        }
+        else if (httpResponseCode > 0)
+        {
           // Server responded but with an error code
           addLog("error", "POST failed with code: " + String(httpResponseCode));
-
-        } else {
+        }
+        else
+        {
           // No response received (connection failed)
           addLog("error", "POST failed: " + String(http.errorToString(httpResponseCode).c_str()));
         }
         http.end();
-      } else {
+      }
+      else
+      {
         addLog("error", "WiFi not connected, data not sent");
       }
     }
