@@ -312,31 +312,38 @@ String htmlPage() {
         /* Layout */
         .app-container {
           display: flex;
+          flex-direction: column;
           min-height: 100vh;
         }
         
         .sidebar {
-          width: 260px;
+          width: 100%;
           background: var(--surface);
-          border-right: 1px solid var(--border);
-          padding: 24px 16px;
-          display: flex;
-          flex-direction: column;
+          border-bottom: 1px solid var(--border);
+          padding: 16px;
           transition: all 0.3s ease;
-          flex-shrink: 0;
+          position: sticky;
+          top: 0;
+          z-index: 100;
+          box-shadow: var(--shadow-sm);
+        }
+        
+        .sidebar-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: 16px;
         }
         
         .main-content {
           flex: 1;
-          padding: 24px;
+          padding: 16px;
           overflow-y: auto;
         }
         
         .logo {
           display: flex;
           align-items: center;
-          margin-bottom: 32px;
-          padding: 0 12px;
         }
         
         .logo-icon {
@@ -360,8 +367,36 @@ String htmlPage() {
           -webkit-text-fill-color: transparent;
         }
         
+        .mobile-menu-toggle {
+          display: none;
+          background: none;
+          border: none;
+          color: var(--on-surface);
+          font-size: 24px;
+          cursor: pointer;
+          width: 40px;
+          height: 40px;
+          border-radius: 8px;
+          align-items: center;
+          justify-content: center;
+        }
+        
+        .mobile-menu-toggle:hover {
+          background-color: var(--hover);
+        }
+        
+        .nav-container {
+          max-height: 0;
+          overflow: hidden;
+          transition: max-height 0.3s ease;
+        }
+        
+        .nav-container.active {
+          max-height: 500px;
+        }
+        
         .nav-section {
-          margin-bottom: 24px;
+          margin-bottom: 16px;
         }
         
         .nav-title {
@@ -369,9 +404,15 @@ String htmlPage() {
           text-transform: uppercase;
           letter-spacing: 0.5px;
           color: var(--on-surface-light);
-          margin-bottom: 16px;
+          margin-bottom: 12px;
           padding: 0 12px;
           font-weight: 600;
+        }
+        
+        .nav-items {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
         }
         
         .nav-item {
@@ -379,7 +420,6 @@ String htmlPage() {
           align-items: center;
           padding: 12px;
           border-radius: 8px;
-          margin-bottom: 4px;
           color: var(--on-surface-light);
           text-decoration: none;
           transition: all 0.2s;
@@ -404,14 +444,21 @@ String htmlPage() {
         /* Header */
         .header {
           display: flex;
-          justify-content: space-between;
-          align-items: center;
+          flex-direction: column;
+          gap: 16px;
           margin-bottom: 24px;
-          padding: 16px 24px;
+          padding: 16px;
           background: var(--surface);
           border-radius: 12px;
           box-shadow: var(--shadow-sm);
           border: 1px solid var(--border);
+        }
+        
+        .header-content {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          width: 100%;
         }
         
         .header-title {
@@ -422,15 +469,15 @@ String htmlPage() {
         .header-actions {
           display: flex;
           align-items: center;
-          gap: 12px;
+          gap: 8px;
         }
         
         /* Cards */
         .card {
           background-color: var(--surface);
           border-radius: 12px;
-          padding: 24px;
-          margin-bottom: 24px;
+          padding: 20px;
+          margin-bottom: 20px;
           box-shadow: var(--shadow);
           border: 1px solid var(--border);
           transition: all 0.3s ease;
@@ -440,7 +487,7 @@ String htmlPage() {
           display: flex;
           justify-content: space-between;
           align-items: center;
-          margin-bottom: 20px;
+          margin-bottom: 16px;
         }
         
         .card-title {
@@ -459,15 +506,15 @@ String htmlPage() {
         /* Status Grid */
         .status-grid {
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-          gap: 16px;
-          margin-bottom: 24px;
+          grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+          gap: 12px;
+          margin-bottom: 20px;
         }
         
         .status-card {
           background: var(--surface);
           border-radius: 12px;
-          padding: 20px;
+          padding: 16px;
           box-shadow: var(--shadow);
           border: 1px solid var(--border);
           display: flex;
@@ -487,14 +534,14 @@ String htmlPage() {
         }
         
         .status-icon {
-          width: 40px;
-          height: 40px;
+          width: 36px;
+          height: 36px;
           border-radius: 10px;
           display: flex;
           align-items: center;
           justify-content: center;
           margin-right: 12px;
-          font-size: 20px;
+          font-size: 18px;
         }
         
         .wifi-icon {
@@ -523,13 +570,13 @@ String htmlPage() {
         }
         
         .status-name {
-          font-size: 14px;
+          font-size: 13px;
           color: var(--on-surface-light);
           font-weight: 500;
         }
         
         .status-value {
-          font-size: 20px;
+          font-size: 18px;
           font-weight: 700;
           margin-top: 4px;
         }
@@ -553,15 +600,15 @@ String htmlPage() {
         /* Sensor Grid */
         .sensor-grid {
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-          gap: 20px;
-          margin-bottom: 24px;
+          grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+          gap: 16px;
+          margin-bottom: 20px;
         }
         
         .sensor-card {
           background: var(--surface);
           border-radius: 12px;
-          padding: 24px;
+          padding: 20px;
           box-shadow: var(--shadow);
           border: 1px solid var(--border);
           transition: all 0.3s ease;
@@ -575,18 +622,18 @@ String htmlPage() {
         .sensor-header {
           display: flex;
           align-items: center;
-          margin-bottom: 20px;
+          margin-bottom: 16px;
         }
         
         .sensor-icon-container {
-          width: 48px;
-          height: 48px;
+          width: 44px;
+          height: 44px;
           border-radius: 12px;
           display: flex;
           align-items: center;
           justify-content: center;
           margin-right: 16px;
-          font-size: 24px;
+          font-size: 22px;
         }
         
         .light-icon {
@@ -605,12 +652,12 @@ String htmlPage() {
         }
         
         .sensor-title {
-          font-size: 18px;
+          font-size: 16px;
           font-weight: 600;
         }
         
         .sensor-value {
-          font-size: 28px;
+          font-size: 24px;
           font-weight: 700;
           margin-bottom: 8px;
           display: flex;
@@ -618,7 +665,7 @@ String htmlPage() {
         }
         
         .sensor-unit {
-          font-size: 16px;
+          font-size: 14px;
           font-weight: 500;
           color: var(--on-surface-light);
           margin-left: 6px;
@@ -626,8 +673,8 @@ String htmlPage() {
         
         .sensor-details {
           display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 12px;
+          grid-template-columns: 1fr;
+          gap: 10px;
           margin-top: 16px;
         }
         
@@ -644,28 +691,28 @@ String htmlPage() {
         }
         
         .detail-value {
-          font-size: 16px;
+          font-size: 14px;
           font-weight: 600;
         }
         
         /* Control Panel */
         .control-panel {
           display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 24px;
-          margin-bottom: 24px;
+          grid-template-columns: 1fr;
+          gap: 20px;
+          margin-bottom: 20px;
         }
         
         .control-card {
           background: var(--surface);
           border-radius: 12px;
-          padding: 24px;
+          padding: 20px;
           box-shadow: var(--shadow);
           border: 1px solid var(--border);
         }
         
         .form-group {
-          margin-bottom: 20px;
+          margin-bottom: 16px;
         }
         
         .form-label {
@@ -673,13 +720,14 @@ String htmlPage() {
           margin-bottom: 8px;
           font-weight: 600;
           color: var(--on-surface);
+          font-size: 14px;
         }
         
         select, button {
           width: 100%;
-          padding: 14px 16px;
+          padding: 12px 14px;
           border-radius: 10px;
-          font-size: 16px;
+          font-size: 14px;
           transition: all 0.2s;
           font-family: 'Inter', sans-serif;
           font-weight: 500;
@@ -693,7 +741,7 @@ String htmlPage() {
           appearance: none;
           background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
           background-repeat: no-repeat;
-          background-position: right 16px center;
+          background-position: right 14px center;
           background-size: 16px;
         }
         
@@ -740,48 +788,50 @@ String htmlPage() {
         .logs-container {
           background: var(--surface);
           border-radius: 12px;
-          padding: 24px;
+          padding: 20px;
           box-shadow: var(--shadow);
           border: 1px solid var(--border);
         }
         
         .logs-header {
           display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-bottom: 20px;
+          flex-direction: column;
+          gap: 16px;
+          margin-bottom: 16px;
         }
         
         .log-controls {
           display: flex;
-          gap: 12px;
+          gap: 8px;
+          flex-wrap: wrap;
         }
         
         .log-filter {
-          padding: 10px 14px;
+          padding: 8px 12px;
           background: var(--surface);
           border: 1px solid var(--border);
           border-radius: 8px;
           color: var(--on-surface);
           font-family: 'Inter', sans-serif;
           cursor: pointer;
-          font-size: 14px;
+          font-size: 13px;
           font-weight: 500;
+          min-width: 120px;
         }
         
         .logs {
-          height: 350px;
+          height: 300px;
           overflow-y: auto;
           background: var(--surface-elevated);
           border-radius: 8px;
-          padding: 16px;
+          padding: 12px;
           font-family: 'JetBrains Mono', 'Fira Code', monospace;
-          font-size: 13px;
+          font-size: 12px;
           scroll-behavior: smooth;
         }
         
         .logs::-webkit-scrollbar {
-          width: 8px;
+          width: 6px;
         }
         
         .logs::-webkit-scrollbar-track {
@@ -799,14 +849,15 @@ String htmlPage() {
         }
         
         .log-entry {
-          margin-bottom: 12px;
-          padding: 12px 16px;
+          margin-bottom: 10px;
+          padding: 10px 12px;
           border-radius: 8px;
           display: flex;
           align-items: flex-start;
           line-height: 1.5;
           transition: all 0.2s;
           background: var(--background);
+          flex-wrap: wrap;
         }
         
         .log-entry:last-child {
@@ -815,20 +866,20 @@ String htmlPage() {
         
         .log-timestamp {
           color: var(--on-surface-light);
-          margin-right: 12px;
+          margin-right: 8px;
           flex-shrink: 0;
-          font-size: 12px;
+          font-size: 11px;
           font-weight: 500;
-          min-width: 60px;
+          min-width: 50px;
         }
         
         .log-icon {
-          margin-right: 12px;
+          margin-right: 8px;
           font-weight: bold;
           flex-shrink: 0;
-          width: 18px;
+          width: 16px;
           text-align: center;
-          font-size: 14px;
+          font-size: 13px;
         }
         
         .log-message {
@@ -836,6 +887,7 @@ String htmlPage() {
           word-break: break-word;
           color: var(--on-surface);
           font-weight: 500;
+          font-size: 12px;
         }
         
         .log-success {
@@ -876,9 +928,9 @@ String htmlPage() {
         
         /* Buttons and toggles */
         .icon-button {
-          width: 40px;
-          height: 40px;
-          border-radius: 10px;
+          width: 36px;
+          height: 36px;
+          border-radius: 8px;
           display: flex;
           align-items: center;
           justify-content: center;
@@ -887,6 +939,7 @@ String htmlPage() {
           color: var(--on-surface);
           cursor: pointer;
           transition: all 0.2s;
+          font-size: 18px;
         }
         
         .icon-button:hover {
@@ -908,9 +961,9 @@ String htmlPage() {
         .footer {
           background-color: var(--surface);
           color: var(--on-surface-light);
-          padding: 20px 24px;
+          padding: 16px;
           text-align: center;
-          font-size: 14px;
+          font-size: 13px;
           border-top: 1px solid var(--border);
           margin-top: auto;
         }
@@ -936,34 +989,121 @@ String htmlPage() {
         }
         
         /* Responsive */
-        @media (max-width: 1024px) {
+        @media (min-width: 640px) {
           .app-container {
-            flex-direction: column;
+            flex-direction: row;
           }
           
           .sidebar {
-            width: 100%;
-            padding: 16px;
-            border-right: none;
-            border-bottom: 1px solid var(--border);
+            width: 260px;
+            height: 100vh;
+            position: fixed;
+            border-right: 1px solid var(--border);
+            border-bottom: none;
+            padding: 24px 16px;
+            overflow-y: auto;
           }
           
-          .nav-items {
-            display: flex;
-            overflow-x: auto;
-            padding-bottom: 8px;
+          .main-content {
+            margin-left: 260px;
+            width: calc(100% - 260px);
+            padding: 24px;
           }
           
-          .nav-item {
-            white-space: nowrap;
+          .mobile-menu-toggle {
+            display: none;
           }
           
-          .control-panel {
-            grid-template-columns: 1fr;
+          .nav-container {
+            max-height: none;
+            overflow: visible;
+          }
+          
+          .header {
+            flex-direction: row;
+            align-items: center;
+          }
+          
+          .header-content {
+            align-items: center;
+          }
+          
+          .logs-header {
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+          }
+          
+          .sensor-details {
+            grid-template-columns: 1fr 1fr;
           }
         }
         
-        @media (max-width: 768px) {
+        @media (min-width: 768px) {
+          .status-grid {
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+          }
+          
+          .sensor-grid {
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+          }
+          
+          .control-panel {
+            grid-template-columns: 1fr 1fr;
+          }
+          
+          .logs-header {
+            flex-direction: row;
+          }
+        }
+        
+        @media (min-width: 1024px) {
+          .header {
+            padding: 16px 24px;
+          }
+          
+          .card {
+            padding: 24px;
+          }
+          
+          .status-card {
+            padding: 20px;
+          }
+          
+          .sensor-card {
+            padding: 24px;
+          }
+          
+          .control-card {
+            padding: 24px;
+          }
+          
+          .logs-container {
+            padding: 24px;
+          }
+        }
+        
+        @media (max-width: 639px) {
+          .mobile-menu-toggle {
+            display: flex;
+          }
+          
+          .nav-container {
+            max-height: 0;
+            overflow: hidden;
+          }
+          
+          .nav-container.active {
+            max-height: 500px;
+          }
+        }
+        
+        @media (max-width: 480px) {
+          .header-actions {
+            flex-wrap: wrap;
+            justify-content: flex-end;
+          }
+          
           .status-grid {
             grid-template-columns: 1fr;
           }
@@ -972,26 +1112,39 @@ String htmlPage() {
             grid-template-columns: 1fr;
           }
           
-          .header {
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 16px;
-          }
-          
-          .header-actions {
-            width: 100%;
+          .log-controls {
             justify-content: space-between;
+            width: 100%;
           }
           
-          .main-content {
-            padding: 16px;
+          .log-filter {
+            flex-grow: 1;
           }
         }
-        
-        @media (max-width: 480px) {
-          .sensor-details {
-            grid-template-columns: 1fr;
+
+        /* Fix for header actions alignment on large screens */
+        @media (min-width: 1024px) {
+          .header-actions {
+            position: static;
+            transform: none;
           }
+        }
+
+        /* Data transmission card specific styling */
+        .transmission-card .card-title {
+          align-items: center;
+        }
+        
+        .transmission-icon {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 28px;
+          height: 28px;
+          background: linear-gradient(135deg, var(--primary), var(--secondary));
+          color: white;
+          border-radius: 8px;
+          font-size: 16px;
         }
       </style>
     </head>
@@ -999,50 +1152,57 @@ String htmlPage() {
       <div class="app-container">
         <!-- Sidebar -->
         <aside class="sidebar">
-          <div class="logo">
-            <div class="logo-icon">
-              <span class="material-icons-round">sensors</span>
+          <div class="sidebar-header">
+            <div class="logo">
+              <div class="logo-icon">
+                <span class="material-icons-round">sensors</span>
+              </div>
+              <div class="logo-text">FruitSense Pro</div>
             </div>
-            <div class="logo-text">FruitSense Pro</div>
+            <button class="mobile-menu-toggle" id="mobile-menu-toggle">
+              <span class="material-icons-round">menu</span>
+            </button>
           </div>
           
-          <div class="nav-section">
-            <div class="nav-title">Main Navigation</div>
-            <div class="nav-items">
-              <a href="#" class="nav-item active">
-                <span class="material-icons-round nav-icon">dashboard</span>
-                <span>Dashboard</span>
-              </a>
-              <a href="#" class="nav-item">
-                <span class="material-icons-round nav-icon">show_chart</span>
-                <span>Analytics</span>
-              </a>
-              <a href="#" class="nav-item">
-                <span class="material-icons-round nav-icon">notifications</span>
-                <span>Alerts</span>
-              </a>
-              <a href="#" class="nav-item">
-                <span class="material-icons-round nav-icon">settings</span>
-                <span>Settings</span>
-              </a>
+          <div class="nav-container" id="nav-container">
+            <div class="nav-section">
+              <div class="nav-title">Main Navigation</div>
+              <div class="nav-items">
+                <a href="#" class="nav-item active">
+                  <span class="material-icons-round nav-icon">dashboard</span>
+                  <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item">
+                  <span class="material-icons-round nav-icon">show_chart</span>
+                  <span>Analytics</span>
+                </a>
+                <a href="#" class="nav-item">
+                  <span class="material-icons-round nav-icon">notifications</span>
+                  <span>Alerts</span>
+                </a>
+                <a href="#" class="nav-item">
+                  <span class="material-icons-round nav-icon">settings</span>
+                  <span>Settings</span>
+                </a>
+              </div>
             </div>
-          </div>
-          
-          <div class="nav-section">
-            <div class="nav-title">System</div>
-            <div class="nav-items">
-              <a href="#" class="nav-item">
-                <span class="material-icons-round nav-icon">dns</span>
-                <span>Device Info</span>
-              </a>
-              <a href="#" class="nav-item">
-                <span class="material-icons-round nav-icon">history</span>
-                <span>History</span>
-              </a>
-              <a href="#" class="nav-item">
-                <span class="material-icons-round nav-icon">help</span>
-                <span>Help & Support</span>
-              </a>
+            
+            <div class="nav-section">
+              <div class="nav-title">System</div>
+              <div class="nav-items">
+                <a href="#" class="nav-item">
+                  <span class="material-icons-round nav-icon">dns</span>
+                  <span>Device Info</span>
+                </a>
+                <a href="#" class="nav-item">
+                  <span class="material-icons-round nav-icon">history</span>
+                  <span>History</span>
+                </a>
+                <a href="#" class="nav-item">
+                  <span class="material-icons-round nav-icon">help</span>
+                  <span>Help & Support</span>
+                </a>
+              </div>
             </div>
           </div>
         </aside>
@@ -1050,17 +1210,19 @@ String htmlPage() {
         <!-- Main Content -->
         <main class="main-content">
           <div class="header">
-            <h1 class="header-title">Sensor Dashboard</h1>
-            <div class="header-actions">
-              <button class="icon-button dark-mode-toggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">
-                <span class="material-icons-round">)rawliteral" + darkModeIcon + R"rawliteral(</span>
-              </button>
-              <button class="icon-button" title="Notifications">
-                <span class="material-icons-round">notifications</span>
-              </button>
-              <button class="icon-button" title="User Profile">
-                <span class="material-icons-round">account_circle</span>
-              </button>
+            <div class="header-content">
+              <h1 class="header-title">Sensor Dashboard</h1>
+              <div class="header-actions">
+                <button class="icon-button dark-mode-toggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">
+                  <span class="material-icons-round">)rawliteral" + darkModeIcon + R"rawliteral(</span>
+                </button>
+                <button class="icon-button" title="Notifications">
+                  <span class="material-icons-round">notifications</span>
+                </button>
+                <button class="icon-button" title="User Profile">
+                  <span class="material-icons-round">account_circle</span>
+                </button>
+              </div>
             </div>
           </div>
           
@@ -1223,10 +1385,12 @@ String htmlPage() {
               </form>
             </div>
             
-            <div class="control-card fade-in" style="animation-delay: 0.1s">
+            <div class="control-card fade-in transmission-card" style="animation-delay: 0.1s">
               <div class="card-header">
                 <h2 class="card-title">
-                  <span class="material-icons-round">play_pause</span>
+                  <span class="transmission-icon">
+                    <span class="material-icons-round">data_usage</span>
+                  </span>
                   Data Transmission
                 </h2>
               </div>
@@ -1300,6 +1464,18 @@ String htmlPage() {
         let userScrolledUp = false;
         const logsElement = document.getElementById('logs');
         let autoScroll = true;
+        
+        // Mobile menu toggle
+        const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+        const navContainer = document.getElementById('nav-container');
+        
+        if (mobileMenuToggle && navContainer) {
+          mobileMenuToggle.addEventListener('click', function() {
+            navContainer.classList.toggle('active');
+            const icon = mobileMenuToggle.querySelector('.material-icons-round');
+            icon.textContent = navContainer.classList.contains('active') ? 'close' : 'menu';
+          });
+        }
         
         // Check scroll position
         logsElement.addEventListener('scroll', function() {
@@ -1530,6 +1706,18 @@ String htmlPage() {
           updateStatus();
           updateSensorData();
           smoothScrollToBottom();
+          
+          // Close mobile menu when clicking outside
+          document.addEventListener('click', function(e) {
+            if (window.innerWidth < 640 && 
+                navContainer.classList.contains('active') &&
+                !e.target.closest('.sidebar') &&
+                !e.target.closest('.mobile-menu-toggle')) {
+              navContainer.classList.remove('active');
+              const icon = mobileMenuToggle.querySelector('.material-icons-round');
+              if (icon) icon.textContent = 'menu';
+            }
+          });
         });
       </script>
     </body>
