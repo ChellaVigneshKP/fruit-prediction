@@ -19,7 +19,7 @@ const pool = new Pool({
   }
 });
 
-pool.on('connect', () => console.log('Connected to PostgreSQL DB'));
+pool.on('connect', () => console.log('Connected to PostgreSQL DB Supabase'));
 
 // Create table if it doesn't exist
 async function initDb() {
